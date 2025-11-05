@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -61,7 +62,7 @@ fun  BluetoothEsp32Screen(
     val recivedDataLog by bluetoothVM.receivedDataLog.collectAsState()
 
     var deviceAddressInput by remember { mutableStateOf(preSelectedAddress) }
-    var messageToSendInput by remember { mutableStateOf(TextFieldValue("")) }
+
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
@@ -184,23 +185,44 @@ fun  BluetoothEsp32Screen(
                 is ConnectionState.Disconnected -> Text("Estado: Desconectado")
             }
 
-            OutlinedTextField(
-                value = messageToSendInput,
-                onValueChange = { messageToSendInput = it },
-                label = { Text("Mensaje a enviar") },
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = connectionState is ConnectionState.Connected
-            )
-            Button(
-                onClick = {
-                    bluetoothVM.sendMessage(messageToSendInput.text)
-                    messageToSendInput = TextFieldValue("")
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = connectionState is ConnectionState.Connected && messageToSendInput.text.isNotBlank()
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Enviar")
+                Button(
+                    onClick = { bluetoothVM.sendMessage("1") },
+                    modifier = Modifier.weight(1f),
+                    enabled = connectionState is ConnectionState.Connected,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF4CAF50)
+                    )
+                ) {
+                    Text("Prender")
+                }
+
+                Button(
+                    onClick = { bluetoothVM.sendMessage("0") },
+                    modifier = Modifier.weight(1f),
+                    enabled = connectionState is ConnectionState.Connected,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFF44336)
+                    )
+                ) {
+                    Text("Apagar")
+                }
             }
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = { bluetoothVM.sendMessage("l") },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = connectionState is ConnectionState.Connected
+            ) {
+                Text("Leer lux (BH1750)")
+            }
+
             Spacer(modifier = Modifier.height(8.dp))
             Text("Log de Comunicación:", style = MaterialTheme.typography.titleMedium)
             LazyColumn(
@@ -214,7 +236,7 @@ fun  BluetoothEsp32Screen(
                 items(recivedDataLog){ logEntry ->
                     Text(logEntry, style = MaterialTheme.typography.bodySmall)
                 }
-                if(recivedDataLog.isNotEmpty())
+                if(recivedDataLog.isEmpty())
                 {
                     item { Text("No hay mensajes", style = MaterialTheme.typography.bodySmall) }
                 }
